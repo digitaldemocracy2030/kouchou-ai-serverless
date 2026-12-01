@@ -25,7 +25,7 @@ import {
 } from "./UmapParamsPanel";
 import { SOFT_COLORS } from "./viewer/colors";
 import { Plot } from "./viewer/Plot";
-import { convexHull } from "./viewer/ScatterChart";
+import { convexHull } from "./viewer/scatterOutlines";
 
 // リアルタイムモード(DESIGN §7.2 の前倒し・軽量版)。
 // - UMAP の収束過程を散布図上でライブ表示(Worker から中間座標を受信)

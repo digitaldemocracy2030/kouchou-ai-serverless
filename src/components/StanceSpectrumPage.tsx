@@ -37,7 +37,7 @@ import {
 import { UmapParamsPanel } from "./UmapParamsPanel";
 import { SOFT_COLORS, wrapLabelText } from "./viewer/colors";
 import { Plot } from "./viewer/Plot";
-import { convexHull } from "./viewer/ScatterChart";
+import { convexHull } from "./viewer/scatterOutlines";
 
 // 賛否スペクトラム分析(旧称: インタラクティブ再クラスタリング / 次世代版)。
 // - クラスタは固定分類ではなく、重み付けから都度生成される「ビュー」
