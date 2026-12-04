@@ -5,7 +5,8 @@ import Plotly from "plotly.js-dist-min";
 // Plotly のグラフ要素はコンテナ内に .js-plotly-plot として作られる(react/newPlot が
 // 付与する)ため、Plot コンポーネントに ref を通す改造をせずコンテナから引ける。
 // 散布図は scattergl(WebGL)だが、toImage は WebGL トレースも取り込める
-// (サンプル 7,641 点で点・凸包・ラベルが出ることを実測済み)。
+// (サンプル 7,641 点で点・凸包・ラベルが出ることを実測済み)。重なりを分割した輪郭は
+// layout.shapes で描いており、toImage はこれも書き出す。
 
 export type CaptureOptions = {
   /** 出力画像の幅(px)。既定 1600 */

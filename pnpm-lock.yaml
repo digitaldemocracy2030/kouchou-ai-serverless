@@ -19,6 +19,9 @@ importers:
       '@huggingface/transformers':
         specifier: ^4.3.1
         version: 4.3.1(@types/node@26.6.5)
+      d3-delaunay:
+        specifier: 6.0.4
+        version: 6.0.4
       delaunator:
         specifier: ^5.1.0
         version: 5.1.0
@@ -46,6 +49,9 @@ importers:
       plotly.js-dist-min:
         specifier: ^4.1.2
         version: 4.1.2
+      polybooljs:
+        specifier: 1.2.2
+        version: 1.2.2
       pptxgenjs:
         specifier: ^4.0.1
         version: 4.0.1
@@ -785,6 +791,10 @@ packages:
   csstype@3.2.3:
     resolution: {integrity: sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ==}
 
+  d3-delaunay@6.0.4:
+    resolution: {integrity: sha512-mdjtIZ1XLAM8bm/hx3WwjfHt6Sggek7qH043O8KEjDXN40xi3vx/6pYSVTwLjEgiXQTbvaouWKynLBiUZ6SK6A==}
+    engines: {node: '>=12'}
+
   define-data-property@1.1.4:
     resolution: {integrity: sha512-rBMvIzlpA8v6E+SJZoo++HAYqsLrkg7MSfIinMPFhmkorw7X+dOXVJQs+QT69zGkzMyfDnIMN2Wid1+NbL3T+A==}
     engines: {node: '>= 0.4'}
@@ -1133,6 +1143,9 @@ packages:
 
   plotly.js-dist-min@4.1.2:
     resolution: {integrity: sha512-VSmS9KVNun16S8qFYYp9LlL/XBby4ueeGqB+K9AqRCVsup8dSpGULap4UyR1f2mz4pV3qjWp1sR5chwLgIKPoQ==}
+
+  polybooljs@1.2.2:
+    resolution: {integrity: sha512-ziHW/02J0XuNuUtmidBc6GXE8YohYydp3DWPWXYsd7O721TjcmN+k6ezjdwkDqep+gnWnFY+yqZHvzElra2oCg==}
 
   postcss@8.5.30:
     resolution: {integrity: sha512-zkd+e9S1AQHhmaBKye9zlFHWjOwVgqXl1q3ECYy8561K7qxR2cREf/STLskulBFd78k6AOFeA+ff1TtEzk9bAA==}
@@ -1817,6 +1830,10 @@ snapshots:
 
   csstype@3.2.3: {}
 
+  d3-delaunay@6.0.4:
+    dependencies:
+      delaunator: 5.1.0
+
   define-data-property@1.1.4:
     dependencies:
       es-define-property: 1.0.1
@@ -2131,6 +2148,8 @@ snapshots:
       playwright-core: 1.64.1
 
   plotly.js-dist-min@4.1.2: {}
+
+  polybooljs@1.2.2: {}
 
   postcss@8.5.30:
     dependencies:
