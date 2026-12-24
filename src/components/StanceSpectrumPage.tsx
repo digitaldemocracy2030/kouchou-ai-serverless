@@ -1044,7 +1044,7 @@ export function StanceSpectrumPage({ projectId }: { projectId: string }) {
 
   return (
     <div>
-      <h1>{isSample ? title || "サンプル" : project?.title} — 賛否スペクトラム分析</h1>
+      <h1>{isSample ? title || "サンプル" : project?.title} — 賛否スペクトラム分析(実験的)</h1>
       <p className="note">
         クラスタは固定分類ではなく、重み付けから都度生成される「ビュー」です。スライダー操作は LLM
         を呼ばず、候補グラフの再重み付けだけで点群が連続的に再編されます。スタンス/理由は全体ビューでも
@@ -1337,6 +1337,7 @@ export function StanceSpectrumPage({ projectId }: { projectId: string }) {
               >
                 JSON をダウンロード
               </button>
+              <span className="note">この JSON は実験的な形式で、サーバ版の広聴AI では開けません</span>
               {savedViews.map((saved) => (
                 <button key={saved.name} type="button" onClick={() => updateView(saved)}>
                   {saved.name}
@@ -1623,8 +1624,9 @@ export function StanceSpectrumHome() {
   );
   return (
     <div>
-      <h1>賛否スペクトラム分析</h1>
+      <h1>賛否スペクトラム分析(実験的)</h1>
       <p className="note">
+        実験的な機能です。分析の方法や保存ファイルの形式は、予告なく変わることがあります。
         通常版とは別の分析モードです(クラスタリング方式が異なるため、結果は通常版のレポートとは混ざりません)。 CSV
         を取り込めば通常版を経由せずそのまま分析でき、事前分析済みサンプルでもすぐ試せます。 仕組みは{" "}
         <a href="#/stance-spectrum/about">アルゴリズム解説</a> を参照。
