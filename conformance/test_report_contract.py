@@ -11,6 +11,7 @@ from tempfile import TemporaryFile
 import pytest
 from hypothesis import given, settings, strategies as st
 from python_report import cluster_points, make_report
+from server_reader import check_server_can_read
 
 ROOT = Path(__file__).resolve().parents[1]
 TS_ADAPTER = [
@@ -226,6 +227,7 @@ def test_both_producers_follow_the_report_contract(case):
     check_report(ts["report"], case)
     check_report(ts["public"], case)
     check_public(ts["report"], ts["public"])
+    check_server_can_read(ts["public"])
     check_report(ts["importedPython"], case)
     check_public(python["report"], ts["importedPython"])
 
@@ -292,3 +294,54 @@ def test_contract_detects_broken_reports(damage):
         report["comments"]["001"] = {"comment": "原文"}
     with pytest.raises(AssertionError):
         check_report(report, case)
+
+
+def small_public_report():
+    return make_report(
+        {
+            "depth": 1,
+            "publishComments": False,
+            "comments": [
+                {
+                    "id": "001",
+                    "body": "原文",
+                    "region": "01",
+                    "opinions": ["意見"],
+                    "paths": [[0]],
+                }
+            ],
+        }
+    )["public"]
+
+
+def test_server_ignores_experimental_data():
+    report = small_public_report()
+    arg_id = report["arguments"][0]["arg_id"]
+    report["experimental"] = {"opinion-mood": {arg_id: "calm"}}
+    check_server_can_read(report)
+
+
+@pytest.mark.parametrize(
+    "damage",
+    ["dangling", "numeric-id", "unknown-key", "flag-only", "wrapped", "stance-spectrum"],
+)
+def test_server_check_detects_unreadable_reports(damage):
+    report = small_public_report()
+    check_server_can_read(report)
+    if damage == "dangling":
+        report["arguments"][0]["cluster_ids"][1] = "missing"
+    elif damage == "numeric-id":
+        report["arguments"][0]["comment_id"] = 1
+    elif damage == "unknown-key":
+        report["arguments"][0]["newField"] = "サーバ版が知らない項目"
+    elif damage == "flag-only":
+        report["experimental"] = True
+    elif damage == "wrapped":
+        # 既存の項目の意味を変える実験は、この形で包んでサーバ版に読ませない。
+        report = {"type": "kouchou-ai-experimental", "name": "test", "report": report}
+    else:
+        # 賛否スペクトラムの保存ファイルは別の形式で、サーバ版では読めない。
+        sample = ROOT / "public" / "sample-stance-spectrum-survey.json"
+        report = json.loads(sample.read_text(encoding="utf-8"))
+    with pytest.raises(AssertionError):
+        check_server_can_read(report)

@@ -9,6 +9,7 @@ from tempfile import TemporaryFile
 import pytest
 from analysis_core.public_result import build_public_result
 from python_report import make_report
+from server_reader import check_server_can_read
 
 ROOT = Path(__file__).resolve().parents[1]
 COMMENTS = [
@@ -88,6 +89,7 @@ def test_python_public_report_survives_browser_reclustering(
     source = public_report(publish_comments, with_property_map)
     assert bool(source["propertyMap"]) is with_property_map
     reclustered = recluster_in_typescript(source)
+    check_server_can_read(reclustered)
 
     expected_comments = (
         {

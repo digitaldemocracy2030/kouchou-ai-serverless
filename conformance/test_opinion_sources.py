@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 from hypothesis import given, settings, strategies as st
 
+from server_reader import check_server_preserves
 from test_report_contract import run_typescript
 
 SOURCE_IDS = ["001", "1", "9007199254740992", "9007199254740993", "__proto__", "出典"]
@@ -119,6 +120,8 @@ def check_case(case, *, dumps=json.dumps):
     assert "error" not in typescript, expected
     python_projection, edges = project_report(python_report)
     typescript_projection, _ = project_report(typescript["published"])
+    # This fixture has no clusters, so only the publication step applies.
+    check_server_preserves(typescript["published"])
     assert python_projection == expected
     assert typescript_projection == expected
     restored = [(edge["argId"], edge["commentId"]) for edge in typescript["restored"]]
