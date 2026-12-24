@@ -296,9 +296,8 @@ def test_contract_detects_broken_reports(damage):
         check_report(report, case)
 
 
-@pytest.mark.parametrize("damage", ["dangling", "numeric-id", "unknown-key", "other"])
-def test_server_check_detects_unreadable_reports(damage):
-    report = make_report(
+def small_public_report():
+    return make_report(
         {
             "depth": 1,
             "publishComments": False,
@@ -313,6 +312,21 @@ def test_server_check_detects_unreadable_reports(damage):
             ],
         }
     )["public"]
+
+
+def test_server_ignores_experimental_data():
+    report = small_public_report()
+    arg_id = report["arguments"][0]["arg_id"]
+    report["experimental"] = {"opinion-mood": {arg_id: "calm"}}
+    check_server_can_read(report)
+
+
+@pytest.mark.parametrize(
+    "damage",
+    ["dangling", "numeric-id", "unknown-key", "flag-only", "wrapped", "stance-spectrum"],
+)
+def test_server_check_detects_unreadable_reports(damage):
+    report = small_public_report()
     check_server_can_read(report)
     if damage == "dangling":
         report["arguments"][0]["cluster_ids"][1] = "missing"
@@ -320,6 +334,11 @@ def test_server_check_detects_unreadable_reports(damage):
         report["arguments"][0]["comment_id"] = 1
     elif damage == "unknown-key":
         report["arguments"][0]["newField"] = "サーバ版が知らない項目"
+    elif damage == "flag-only":
+        report["experimental"] = True
+    elif damage == "wrapped":
+        # 既存の項目の意味を変える実験は、この形で包んでサーバ版に読ませない。
+        report = {"type": "kouchou-ai-experimental", "name": "test", "report": report}
     else:
         # 賛否スペクトラムの保存ファイルは別の形式で、サーバ版では読めない。
         sample = ROOT / "public" / "sample-stance-spectrum-survey.json"

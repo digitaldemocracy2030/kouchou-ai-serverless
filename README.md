@@ -90,6 +90,39 @@ cp .env.example .env
 設計書は [docs/DESIGN.md](docs/DESIGN.md)。フェーズ2(賛否スペクトラム分析)の
 設計は [docs/INTERACTIVE_DESIGN_REVIEW.md](docs/INTERACTIVE_DESIGN_REVIEW.md)。
 
+### 実験的な機能の足し方
+
+サーバ版の広聴AI との約束は「ブラウザ版で作ったもののうち、実験的と印を付けたもの以外はサーバ版で読める」ことです。
+それ以外は、サーバ版と足並みを揃えずに変えられます。次の問いを上から順に当てはめてください。
+
+1. **公開 JSON(`public_result.json`)の形も、項目の意味も変えない** → 印は要りません。画面、分析の手法、
+   プロンプトの変更はこれに当たります。意見ごとに 1 つの値を付けるだけなら `arguments[].attributes` に
+   入れられます。サーバ版でも属性として残ります。
+2. **項目を足すだけで、無視しても残りのレポートを正しく読める** → 一番上の `experimental` の下に、
+   実験の名前ごとに入れます。意見やクラスタに付ける情報も、`arg_id` やクラスタの `id` をキーにしてここに書きます。
+   サーバ版は `experimental` を無視します。
+
+   ```json
+   { "arguments": [], "clusters": [], "experimental": { "opinion-links": { "A1_0": ["A3_0"] } } }
+   ```
+
+   書き出しに残すには、`src/lib/publicResult.ts` に実験の名前ごとの変換を足します。`experimental` を丸ごと
+   通さないでください。元コメントの本文、隠すと指定した属性の値、API キー、接続先は入れません。
+3. **既存の項目の意味や構造を変える** → 別の形式で包み、サーバ版に読ませません。ファイル名は
+   `<実験の名前>.experimental.json` にします。`"experimental": true` を立てるだけでは、サーバ版がその旗を無視し、
+   意味の変わった値を普通のレポートとして読んでしまいます。公開範囲の決まりは 2 と同じです。
+
+   ```json
+   { "type": "kouchou-ai-experimental", "name": "weighted-clusters", "report": { "arguments": [], "clusters": [] } }
+   ```
+
+実験的なデータの形はいつ変えてもかまいません。正式な機能にする時は、先にサーバ版の
+[公開契約](https://github.com/digitaldemocracy2030/kouchou-ai/blob/main/docs/development/public-result.md)へ
+省略可能な項目として足し、そのあとブラウザ版の出力を `experimental` の外へ移します。
+約束は[共通契約テスト](conformance/README.md)で検査しています。
+
+賛否スペクトラム分析は実験的な機能です。保存した JSON は独自の形式で、サーバ版では開けません。
+
 アーキテクチャ概要:
 
 - `src/lib/pipeline/` — React 非依存の分析エンジン(本家 analysis-core の移植)

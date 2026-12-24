@@ -7,8 +7,15 @@ from analysis_core.validate_output import validate_output
 
 
 def check_server_preserves(public):
-    """The server must publish the browser's report without losing or changing anything."""
+    """The server must keep everything except the top-level ``experimental`` object."""
     published = build_public_result(deepcopy(public))
+    # Experiments add data here. A bare flag is not enough: the server would drop the
+    # flag and read values whose meaning had changed.
+    assert isinstance(public.get("experimental", {}), dict), (
+        "experimental must map experiment names to their data"
+    )
+    assert "experimental" not in published, "the server published experimental data"
+    public = {key: value for key, value in public.items() if key != "experimental"}
     changed = sorted(
         key
         for key in public.keys() | published.keys()
